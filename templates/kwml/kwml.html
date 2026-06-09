@@ -1,0 +1,285 @@
+{% extends 'base.html' %}
+{% block title %}KWML Lab — 진쌤의 과학 교실{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div class="page-header-inner">
+    <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+      <div>
+        <div class="page-header-title">🔬 KWML Lab</div>
+        <div class="page-header-sub">
+          {% if repo_info %}{{ repo_info.description|default:"KWML 연구소 프로젝트" }}{% endif %}
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a href="{{ pages_url }}" target="_blank"
+           style="display:inline-flex;align-items:center;gap:6px;padding:8px 16px;background:var(--primary);color:#fff;border-radius:8px;font-size:13px;font-weight:600;text-decoration:none;">
+          🌐 사이트 열기 ↗
+        </a>
+        <a href="{{ repo_url }}" target="_blank"
+           style="display:inline-flex;align-items:center;gap:6px;padding:8px 16px;background:var(--white);border:1px solid var(--border);color:var(--text);border-radius:8px;font-size:13px;font-weight:600;text-decoration:none;">
+          📦 GitHub ↗
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+  {% if error %}
+  <div class="message message-error">GitHub에서 데이터를 불러오지 못했습니다. 잠시 후 다시 시도해주세요.</div>
+  {% endif %}
+
+  <!-- 레포 통계 -->
+  {% if repo_info %}
+  <div style="display:flex; gap:10px; margin-bottom:24px; flex-wrap:wrap;">
+    <div class="kwml-stat-card">
+      <span style="font-size:20px;">⭐</span>
+      <div>
+        <div class="kwml-stat-num">{{ repo_info.stargazers_count|default:0 }}</div>
+        <div class="kwml-stat-label">Stars</div>
+      </div>
+    </div>
+    <div class="kwml-stat-card">
+      <span style="font-size:20px;">🍴</span>
+      <div>
+        <div class="kwml-stat-num">{{ repo_info.forks_count|default:0 }}</div>
+        <div class="kwml-stat-label">Forks</div>
+      </div>
+    </div>
+    {% if repo_info.language %}
+    <div class="kwml-stat-card">
+      <span style="font-size:20px;">💻</span>
+      <div>
+        <div class="kwml-stat-num" style="font-size:15px;">{{ repo_info.language }}</div>
+        <div class="kwml-stat-label">Language</div>
+      </div>
+    </div>
+    {% endif %}
+    <div class="kwml-stat-card">
+      <span style="font-size:20px;">📋</span>
+      <div>
+        <div class="kwml-stat-num">{{ repo_info.open_issues_count|default:0 }}</div>
+        <div class="kwml-stat-label">Issues</div>
+      </div>
+    </div>
+    <div class="kwml-stat-card">
+      <span style="font-size:20px;">👀</span>
+      <div>
+        <div class="kwml-stat-num">{{ repo_info.watchers_count|default:0 }}</div>
+        <div class="kwml-stat-label">Watchers</div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- 탭 -->
+  <div class="kwml-tabs">
+    <button class="kwml-tab active" onclick="showTab('site', this)">🌐 사이트 전체보기</button>
+    <button class="kwml-tab" onclick="showTab('features', this)">📁 기능 목록</button>
+    <button class="kwml-tab" onclick="showTab('readme', this)">📄 README</button>
+    <button class="kwml-tab" onclick="showTab('commits', this)">🕒 커밋 기록</button>
+  </div>
+
+  <!-- 탭 패널: 사이트 전체보기 -->
+  <div id="tab-site" class="kwml-panel">
+    <div style="background:var(--white);border:1px solid var(--border);border-radius:12px;overflow:hidden;">
+      <div style="padding:12px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:#F8FAFC;">
+        <span style="font-size:12px;color:var(--muted);font-family:monospace;">🌐 {{ pages_url }}</span>
+        <a href="{{ pages_url }}" target="_blank"
+           style="font-size:12px;color:var(--primary);text-decoration:none;font-weight:600;">새 탭에서 열기 ↗</a>
+      </div>
+      <iframe src="{{ pages_url }}"
+              style="width:100%;height:650px;border:none;display:block;"
+              title="KWML Lab 사이트"
+              loading="lazy">
+      </iframe>
+    </div>
+    <p style="font-size:12px;color:var(--muted);margin-top:8px;text-align:center;">
+      사이트가 보이지 않으면 <a href="{{ pages_url }}" target="_blank" style="color:var(--primary);">여기를 클릭</a>해 새 탭에서 여세요.
+    </p>
+  </div>
+
+  <!-- 탭 패널: 기능 목록 -->
+  <div id="tab-features" class="kwml-panel" style="display:none;">
+
+    {% if pages %}
+    <div style="margin-bottom:28px;">
+      <div style="font-size:15px;font-weight:700;margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border);">
+        📄 페이지 구성 <span style="font-size:12px;color:var(--muted);font-weight:400;">({{ pages|length }}개 페이지)</span>
+      </div>
+      <div class="kwml-grid">
+        {% for page in pages %}
+        <a href="{{ pages_url }}" target="_blank" class="kwml-feature-card">
+          <div class="kwml-feature-icon">{{ page.icon }}</div>
+          <div class="kwml-feature-name">{{ page.label }}</div>
+          <div class="kwml-feature-desc">{{ page.desc }}</div>
+          <div class="kwml-feature-file">{{ page.name }}</div>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    {% if components %}
+    <div style="margin-bottom:28px;">
+      <div style="font-size:15px;font-weight:700;margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border);">
+        🧩 공통 컴포넌트 <span style="font-size:12px;color:var(--muted);font-weight:400;">({{ components|length }}개)</span>
+      </div>
+      <div class="kwml-grid">
+        {% for comp in components %}
+        <a href="{{ comp.html_url }}" target="_blank" class="kwml-feature-card kwml-comp-card">
+          <div class="kwml-feature-icon">{{ comp.icon }}</div>
+          <div class="kwml-feature-name">{{ comp.label }}</div>
+          <div class="kwml-feature-desc">{{ comp.desc }}</div>
+          <div class="kwml-feature-file">{{ comp.name }}</div>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    {% if api_files %}
+    <div>
+      <div style="font-size:15px;font-weight:700;margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border);">
+        ⚡ API 연동 모듈 <span style="font-size:12px;color:var(--muted);font-weight:400;">({{ api_files|length }}개)</span>
+      </div>
+      <div class="kwml-grid">
+        {% for f in api_files %}
+        <a href="{{ f.html_url }}" target="_blank" class="kwml-feature-card kwml-api-card">
+          <div class="kwml-feature-icon">🤖</div>
+          <div class="kwml-feature-name">{{ f.name|cut:".js" }}</div>
+          <div class="kwml-feature-desc">외부 API 연동 모듈</div>
+          <div class="kwml-feature-file">{{ f.name }}</div>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+  </div>
+
+  <!-- 탭 패널: README -->
+  <div id="tab-readme" class="kwml-panel" style="display:none;">
+    <div class="post-wrap">
+      <div class="post-header">
+        <div class="post-title" style="font-size:16px;">📄 README.md</div>
+      </div>
+      <div class="post-content" style="font-size:14px;">
+        {% if readme_html %}
+          {{ readme_html|safe }}
+        {% else %}
+          <p style="color:var(--muted);">README 파일을 불러올 수 없습니다.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- 탭 패널: 커밋 기록 -->
+  <div id="tab-commits" class="kwml-panel" style="display:none;">
+    <div class="board-list-wrap">
+      <div style="padding:14px 18px;border-bottom:1px solid var(--border);font-size:14px;font-weight:700;">
+        🕒 최근 커밋 ({{ commits|length }}개)
+      </div>
+      {% for commit in commits %}
+      <div style="padding:14px 18px;border-bottom:1px solid var(--border);display:flex;gap:12px;align-items:flex-start;">
+        <div style="width:8px;height:8px;background:var(--primary);border-radius:50%;margin-top:6px;flex-shrink:0;"></div>
+        <div style="flex:1;">
+          <a href="{{ commit.html_url }}" target="_blank"
+             style="font-size:13px;font-weight:500;color:var(--text);text-decoration:none;line-height:1.5;display:block;margin-bottom:6px;">
+            {{ commit.commit.message|truncatechars:80 }}
+          </a>
+          <div style="font-size:12px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap;">
+            <span>👤 {{ commit.commit.author.name }}</span>
+            <span>📅 {{ commit.commit.author.date|slice:":10" }}</span>
+            <a href="{{ commit.html_url }}" target="_blank"
+               style="color:var(--primary);text-decoration:none;font-family:monospace;">
+              {{ commit.sha|slice:":7" }}
+            </a>
+          </div>
+        </div>
+      </div>
+      {% empty %}
+      <div style="padding:30px;text-align:center;color:var(--muted);font-size:13px;">커밋 정보 없음</div>
+      {% endfor %}
+      <div style="padding:12px 18px;text-align:right;">
+        <a href="{{ repo_url }}/commits" target="_blank"
+           style="font-size:12px;color:var(--muted);text-decoration:none;">+ 전체 커밋 기록 보기 →</a>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<style>
+  .kwml-stat-card {
+    background:var(--white);border:1px solid var(--border);border-radius:10px;
+    padding:14px 20px;display:flex;align-items:center;gap:12px;
+  }
+  .kwml-stat-num   { font-size:18px;font-weight:700; }
+  .kwml-stat-label { font-size:11px;color:var(--muted); }
+
+  .kwml-tabs {
+    display:flex;gap:0;margin-bottom:20px;
+    border-bottom:2px solid var(--border);
+  }
+  .kwml-tab {
+    padding:10px 20px;border:none;background:none;cursor:pointer;
+    font-size:13px;font-weight:500;color:var(--muted);
+    border-bottom:2px solid transparent;margin-bottom:-2px;
+    transition:all .15s;
+  }
+  .kwml-tab:hover  { color:var(--text);background:var(--bg); }
+  .kwml-tab.active { color:var(--primary);border-bottom-color:var(--primary);font-weight:700; }
+
+  .kwml-panel { animation:fadeIn .2s; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(4px)} to{opacity:1;transform:none} }
+
+  .kwml-grid {
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:14px;
+  }
+  .kwml-feature-card {
+    background:var(--white);border:1px solid var(--border);border-radius:10px;
+    padding:18px 16px;text-decoration:none;color:var(--text);
+    transition:all .15s;display:block;
+  }
+  .kwml-feature-card:hover {
+    border-color:var(--primary);box-shadow:0 4px 14px rgba(37,99,235,.13);transform:translateY(-2px);
+  }
+  .kwml-comp-card { border-left:3px solid #10B981; }
+  .kwml-api-card  { border-left:3px solid #8B5CF6; }
+  .kwml-feature-icon { font-size:28px;margin-bottom:10px; }
+  .kwml-feature-name { font-size:14px;font-weight:700;margin-bottom:4px; }
+  .kwml-feature-desc { font-size:12px;color:var(--muted);margin-bottom:8px;line-height:1.5; }
+  .kwml-feature-file { font-size:11px;color:#9CA3AF;font-family:monospace; }
+
+  /* README */
+  .post-content h1,.post-content h2,.post-content h3 { margin:20px 0 10px;font-weight:700;line-height:1.3; }
+  .post-content h1 { font-size:22px;border-bottom:2px solid var(--border);padding-bottom:8px; }
+  .post-content h2 { font-size:18px;border-bottom:1px solid var(--border);padding-bottom:6px; }
+  .post-content h3 { font-size:15px; }
+  .post-content p  { margin:10px 0;line-height:1.8; }
+  .post-content code { background:#F3F4F6;padding:2px 6px;border-radius:4px;font-size:13px;font-family:monospace; }
+  .post-content pre { background:#1F2937;color:#F9FAFB;padding:16px;border-radius:8px;overflow-x:auto;margin:12px 0; }
+  .post-content pre code { background:none;color:inherit;padding:0; }
+  .post-content ul,.post-content ol { padding-left:24px;margin:10px 0; }
+  .post-content li { margin:4px 0;line-height:1.7; }
+  .post-content table { width:100%;border-collapse:collapse;margin:12px 0; }
+  .post-content th,.post-content td { border:1px solid var(--border);padding:8px 12px;font-size:13px; }
+  .post-content th { background:var(--bg);font-weight:600; }
+  .post-content img { max-width:100%;border-radius:8px;margin:8px 0; }
+  .post-content a { color:var(--primary); }
+  .post-content blockquote { border-left:4px solid var(--primary);margin:12px 0;padding:8px 16px;background:#EFF6FF;border-radius:0 6px 6px 0;color:var(--muted); }
+</style>
+
+<script>
+function showTab(name, btn) {
+  document.querySelectorAll('.kwml-panel').forEach(p => p.style.display = 'none');
+  document.querySelectorAll('.kwml-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + name).style.display = 'block';
+  btn.classList.add('active');
+}
+</script>
+
+{% endblock %}

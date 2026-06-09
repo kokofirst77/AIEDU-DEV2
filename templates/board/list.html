@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block title %}{{ board_name }} — 진쌤의 과학 교실{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div class="page-header-inner">
+    <div class="page-header-title">{{ board_name }}</div>
+    <div class="page-header-sub">총 {{ page_obj.paginator.count }}개의 게시글</div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="board-toolbar">
+    <form class="search-form" method="get">
+      <input class="search-input" type="text" name="q" value="{{ query }}" placeholder="제목 또는 내용 검색">
+      <button type="submit" class="btn btn-outline btn-sm">검색</button>
+      {% if query %}<a href="?" class="btn btn-outline btn-sm">초기화</a>{% endif %}
+    </form>
+    {% if user.is_staff %}
+    <a href="{% if board_type == 'notice' %}{% url 'board:notice-create' %}{% else %}{% url 'board:data-create' %}{% endif %}" class="btn btn-primary">✏️ 글쓰기</a>
+    {% endif %}
+  </div>
+
+  <div class="board-list-wrap">
+    <div class="board-list-header">
+      <div class="col-center">번호</div>
+      <div>제목</div>
+      <div class="col-center">작성자</div>
+      <div class="col-center">날짜</div>
+      <div class="col-center">조회</div>
+    </div>
+
+    {% for post in page_obj %}
+    <div class="board-list-row {% if post.is_notice %}pin-row{% endif %}">
+      <div class="col-center col-muted">
+        {% if post.is_notice %}📌{% else %}{{ post.pk }}{% endif %}
+      </div>
+      <div class="col-title">
+        {% if post.is_notice %}<span class="badge-pin">공지</span> {% endif %}
+        <a href="{% if board_type == 'notice' %}{% url 'board:notice-detail' pk=post.pk %}{% else %}{% url 'board:data-detail' pk=post.pk %}{% endif %}">{{ post.title }}</a>
+        {% if post.file %} 📎{% endif %}
+      </div>
+      <div class="col-muted">{{ post.author.username }}</div>
+      <div class="col-muted">{{ post.created_at|date:"Y.m.d" }}</div>
+      <div class="col-muted col-views">{{ post.views }}</div>
+    </div>
+    {% empty %}
+    <div class="board-empty">
+      {% if query %}"{{ query }}" 검색 결과가 없습니다.{% else %}등록된 게시글이 없습니다.{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+
+  {% if page_obj.has_other_pages %}
+  <div class="pagination">
+    {% if page_obj.has_previous %}
+      <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}">◀</a>
+    {% endif %}
+    {% for num in page_obj.paginator.page_range %}
+      <a class="page-link {% if num == page_obj.number %}active{% endif %}"
+         href="?page={{ num }}{% if query %}&q={{ query }}{% endif %}">{{ num }}</a>
+    {% endfor %}
+    {% if page_obj.has_next %}
+      <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}">▶</a>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

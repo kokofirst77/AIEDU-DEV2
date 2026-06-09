@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}{% if action == 'create' %}글쓰기{% else %}수정{% endif %} — 진쌤의 과학 교실{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-inner">
+    <div class="page-header-title">{{ board_name }} — {% if action == 'create' %}글쓰기{% else %}수정{% endif %}</div>
+  </div>
+</div>
+<div class="container">
+  <div class="form-wrap">
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="form-group">
+        <label class="form-label">제목 *</label>
+        <input class="form-control" type="text" name="title" value="{% if post %}{{ post.title }}{% endif %}" placeholder="제목을 입력하세요" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">내용 *</label>
+        <textarea class="form-control" name="content" placeholder="내용을 입력하세요" required>{% if post %}{{ post.content }}{% endif %}</textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">파일 첨부 <span style="color:var(--muted);font-weight:400;">(최대 10MB)</span></label>
+        <input class="form-control" type="file" name="file">
+        {% if post and post.file %}<div style="margin-top:6px;font-size:13px;color:var(--muted);">현재 파일: {{ post.file.name|cut:"files/" }}</div>{% endif %}
+      </div>
+      <div class="form-group">
+        <label class="form-check">
+          <input type="checkbox" name="is_notice" {% if post and post.is_notice %}checked{% endif %}>
+          상단 고정 (공지)
+        </label>
+      </div>
+      <div class="form-actions">
+        <a href="{% if board_type == 'notice' %}{% url 'board:notice-list' %}{% else %}{% url 'board:data-list' %}{% endif %}" class="btn btn-outline">취소</a>
+        <button type="submit" class="btn btn-primary">{% if action == 'create' %}등록{% else %}저장{% endif %}</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

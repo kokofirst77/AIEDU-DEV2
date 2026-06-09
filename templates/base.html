@@ -1,0 +1,65 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}진쌤의 과학 교실{% endblock %}</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <div class="header-left">
+      <a href="{% url 'board:notice-list' %}">공지사항</a>
+      <a href="{% url 'board:data-list' %}">학습자료</a>
+    </div>
+    <div class="logo">
+      <a href="{% url 'board:home' %}" class="logo-link">
+        <div class="logo-name">진쌤의 과학 교실</div>
+        <div class="logo-sub">중학교 과학 Classroom</div>
+      </a>
+    </div>
+    <div class="header-right">
+      {% if user.is_authenticated %}
+        <span class="user-name">{{ user.username }} 님</span>
+        <form method="post" action="{% url 'accounts:logout' %}" style="display:inline">
+          {% csrf_token %}
+          <button type="submit" class="btn-login">로그아웃</button>
+        </form>
+      {% else %}
+        <a href="{% url 'accounts:register' %}">회원가입</a>
+        <a href="{% url 'accounts:login' %}" class="btn-login" style="padding:6px 16px;border-radius:6px;background:var(--primary);color:#fff;font-size:12px;font-weight:600;">로그인</a>
+      {% endif %}
+    </div>
+  </div>
+</header>
+
+<nav class="subnav">
+  <div class="subnav-inner">
+    <div class="subnav-tabs">
+      <a class="subnav-tab {% if active_tab == 'home' %}active{% endif %}" href="{% url 'board:home' %}">🏠 홈</a>
+      <a class="subnav-tab {% if active_tab == 'notice' %}active{% endif %}" href="{% url 'board:notice-list' %}">📢 공지사항</a>
+      <a class="subnav-tab {% if active_tab == 'data' %}active{% endif %}" href="{% url 'board:data-list' %}">📚 학습자료</a>
+      <a class="subnav-tab" href="#">📖 수업 자료</a>
+      <a class="subnav-tab {% if active_tab == 'calendar' %}active{% endif %}" href="{% url 'board:calendar' %}">📅 캘린더</a>
+      <a class="subnav-tab {% if active_tab == 'kwml' %}active{% endif %}" href="{% url 'board:kwml' %}">🔬 KWML Lab</a>
+      <a class="subnav-tab" href="#">✏️ 활동 기록</a>
+    </div>
+  </div>
+</nav>
+
+{% if messages %}
+<div class="messages">
+  {% for message in messages %}
+    <div class="message message-{{ message.tags }}">{{ message }}</div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% block content %}{% endblock %}
+
+</body>
+</html>

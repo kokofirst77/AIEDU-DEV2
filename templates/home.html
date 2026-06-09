@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% block title %}홈 — 진쌤의 과학 교실{% endblock %}
+{% block content %}
+
+<div class="hero">
+  <div class="hero-bg-circle"></div>
+  <div class="hero-bg-circle2"></div>
+  <div class="hero-content">
+    <div class="hero-date">
+      <span class="hero-date-num" id="hero-date"></span>
+      <span class="hero-date-day" id="hero-day"></span>
+    </div>
+    <div class="hero-title">진쌤의 과학 교실에 오신 것을 환영합니다</div>
+    <div class="hero-sub">공지사항 · 학습자료 · 캘린더를 한 곳에서 확인하세요</div>
+  </div>
+</div>
+
+<main class="main">
+  <div class="content-left">
+    <div class="board-tabs">
+      <div class="board-tab active" onclick="switchBoard('notice', this)">📢 공지사항</div>
+      <div class="board-tab" onclick="switchBoard('data', this)">📚 학습자료</div>
+    </div>
+    <div class="board-body">
+
+      <div id="section-notice" class="board-section">
+        {% for post in notices %}
+        <div class="board-item">
+          <span class="board-num">{{ forloop.counter }}</span>
+          <span class="board-item-title">
+            {% if post.is_notice %}<span class="badge-pin">공지</span> {% endif %}
+            <a href="{% url 'board:notice-detail' pk=post.pk %}">{{ post.title }}</a>
+          </span>
+          <span class="board-date">{{ post.created_at|date:"m.d" }}</span>
+        </div>
+        {% empty %}
+        <div class="board-empty">등록된 공지사항이 없습니다.</div>
+        {% endfor %}
+      </div>
+
+      <div id="section-data" class="board-section" style="display:none">
+        {% for post in data_posts %}
+        <div class="board-item">
+          <span class="board-num">{{ forloop.counter }}</span>
+          <span class="board-item-title">
+            <a href="{% url 'board:data-detail' pk=post.pk %}">{{ post.title }}</a>
+          </span>
+          <span class="board-date">{{ post.created_at|date:"m.d" }}</span>
+        </div>
+        {% empty %}
+        <div class="board-empty">등록된 학습자료가 없습니다.</div>
+        {% endfor %}
+      </div>
+
+    </div>
+    <div class="board-more">
+      <a id="more-link" href="{% url 'board:notice-list' %}">+ 더보기</a>
+    </div>
+
+    <div class="logo-grid">
+      <div class="logo-grid-inner">
+        <a class="logo-grid-item" href="{% url 'board:notice-list' %}"><div class="logo-grid-icon">📢</div>공지사항</a>
+        <a class="logo-grid-item" href="{% url 'board:data-list' %}"><div class="logo-grid-icon">📚</div>학습자료</a>
+        <a class="logo-grid-item" href="{% url 'board:calendar' %}"><div class="logo-grid-icon">📅</div>캘린더</a>
+        <a class="logo-grid-item" href="#"><div class="logo-grid-icon">✏️</div>활동 기록</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="quick-nav">
+    <a class="quick-card" href="{% url 'board:notice-list' %}">
+      <div class="quick-icon blue">📢</div>
+      <div><div class="quick-label">공지사항</div><div class="quick-sub">수업 안내 확인</div></div>
+    </a>
+    <a class="quick-card" href="{% url 'board:data-list' %}">
+      <div class="quick-icon orange">📚</div>
+      <div><div class="quick-label">학습자료</div><div class="quick-sub">자료 다운로드</div></div>
+    </a>
+    <a class="quick-card" href="{% url 'board:calendar' %}">
+      <div class="quick-icon green">📅</div>
+      <div><div class="quick-label">캘린더</div><div class="quick-sub">일정 확인</div></div>
+    </a>
+    <a class="quick-card" href="#">
+      <div class="quick-icon purple">✏️</div>
+      <div><div class="quick-label">활동 기록</div><div class="quick-sub">활동 내용 확인</div></div>
+    </a>
+  </div>
+</main>
+
+<script>
+  const days = ['일','월','화','수','목','금','토'];
+  const now = new Date();
+  document.getElementById('hero-date').textContent =
+    (now.getMonth()+1).toString().padStart(2,'0') + '.' + now.getDate().toString().padStart(2,'0');
+  document.getElementById('hero-day').textContent = days[now.getDay()] + '요일';
+
+  function switchBoard(type, el) {
+    document.querySelectorAll('.board-section').forEach(s => s.style.display = 'none');
+    document.querySelectorAll('.board-tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('section-' + type).style.display = 'block';
+    el.classList.add('active');
+    document.getElementById('more-link').href =
+      type === 'notice' ? '{% url "board:notice-list" %}' : '{% url "board:data-list" %}';
+  }
+</script>
+{% endblock %}

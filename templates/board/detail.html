@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}{{ post.title }} — 진쌤의 과학 교실{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-inner">
+    <div class="page-header-title">{{ board_name }}</div>
+  </div>
+</div>
+<div class="container">
+  <div class="post-wrap">
+    <div class="post-header">
+      <div class="post-title">{% if post.is_notice %}<span class="badge-pin">공지</span> {% endif %}{{ post.title }}</div>
+      <div class="post-meta">
+        <span>👤 {{ post.author.username }}</span>
+        <span>🕒 {{ post.created_at|date:"Y년 m월 d일 H:i" }}</span>
+        <span>👁 {{ post.views }}</span>
+      </div>
+    </div>
+    <div class="post-content">{{ post.content }}</div>
+    {% if post.file %}
+    <div class="post-file">📎 첨부파일: <a href="{{ post.file.url }}" download>{{ post.file.name|cut:"files/" }}</a></div>
+    {% endif %}
+    <div class="post-actions">
+      <a href="{% if board_type == 'notice' %}{% url 'board:notice-list' %}{% else %}{% url 'board:data-list' %}{% endif %}" class="btn btn-outline">← 목록</a>
+      {% if user.is_staff %}
+      <div class="post-actions-right">
+        <a href="{% if board_type == 'notice' %}{% url 'board:notice-edit' pk=post.pk %}{% else %}{% url 'board:data-edit' pk=post.pk %}{% endif %}" class="btn btn-outline btn-sm">수정</a>
+        <form method="post" action="{% if board_type == 'notice' %}{% url 'board:notice-delete' pk=post.pk %}{% else %}{% url 'board:data-delete' pk=post.pk %}{% endif %}" style="display:inline" onsubmit="return confirm('삭제하시겠습니까?')">
+          {% csrf_token %}<button type="submit" class="btn btn-danger btn-sm">삭제</button>
+        </form>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+  <div class="comment-section">
+    <div class="comment-header">💬 댓글 {{ comments.count }}개</div>
+    {% for comment in comments %}
+    <div class="comment-item">
+      <div class="comment-top">
+        <span class="comment-author">{{ comment.author.username }}</span>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <span class="comment-date">{{ comment.created_at|date:"Y.m.d H:i" }}</span>
+          {% if user == comment.author or user.is_staff %}
+          <form method="post" action="{% if board_type == 'notice' %}{% url 'board:notice-comment-delete' pk=post.pk comment_pk=comment.pk %}{% else %}{% url 'board:data-comment-delete' pk=post.pk comment_pk=comment.pk %}{% endif %}" style="display:inline" onsubmit="return confirm('댓글을 삭제하시겠습니까?')">
+            {% csrf_token %}<button type="submit" style="background:none;border:none;color:var(--muted);font-size:11px;cursor:pointer;">삭제</button>
+          </form>
+          {% endif %}
+        </div>
+      </div>
+      <div class="comment-content">{{ comment.content }}</div>
+    </div>
+    {% empty %}<div class="comment-empty">첫 번째 댓글을 남겨보세요.</div>
+    {% endfor %}
+    {% if user.is_authenticated %}
+    <div class="comment-form">
+      <form method="post" action="{% if board_type == 'notice' %}{% url 'board:notice-comment-add' pk=post.pk %}{% else %}{% url 'board:data-comment-add' pk=post.pk %}{% endif %}">
+        {% csrf_token %}
+        <textarea class="comment-textarea" name="content" placeholder="댓글을 입력하세요..." required></textarea>
+        <div class="comment-form-actions"><button type="submit" class="btn btn-primary btn-sm">등록</button></div>
+      </form>
+    </div>
+    {% else %}
+    <div class="comment-empty">댓글을 작성하려면 <a href="{% url 'accounts:login' %}" style="color:var(--primary);">로그인</a>이 필요합니다.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
